@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161210" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+<meta name="description" content="A music player I made for myself. Free songs from the Internet Archive, plus whatever is already on your phone. Playlists, a queue you can rearrange, no account.">
+<script src="theme.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Tunebox: music player, no account, no ads</title>
+</head>
+<body>
+<svg class="sr" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-keep" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></symbol>
+    <symbol id="i-kept" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z" fill="currentColor"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="brand">
+    <div><h1>Tunebox</h1><span class="sub">made for myself</span></div>
+    <div class="hbtns"><button id="btnTheme">Theme</button><button id="btnSound">Sound</button><button id="btnFx">Effects</button><button id="btnAbout">About</button></div>
+  </div>
+  <form id="searchForm" role="search">
+    <input id="q" type="search" placeholder="Search the Archive: artist, album, genre" enterkeyhint="search" autocomplete="off" aria-label="Search">
+    <button type="submit" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+  </form>
+  <nav class="tabs">
+    <button data-v="browse" class="on">Browse</button>
+    <button data-v="library">Library</button>
+    <button data-v="playlists">Playlists</button>
+    <button data-v="queue">Queue <span id="qCount"></span></button>
+  </nav>
+</header>
+
+<div id="heading"></div>
+<div id="tools" hidden></div>
+<div id="list"></div>
+
+<!-- v1 had a purple accent right here. Gone. Leaving this note so I don't bring it back. -->
+<footer id="foot">
+  Built in Kenya by Isaac, 2026.<br>
+  Music from the Internet Archive, Audius and your own phone. <a href="https://github.com/favour69" target="_blank" rel="noopener">github.com/favour69</a>
+</footer>
+
+<div id="selbar" hidden></div>
+
+<div id="player">
+  <input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek">
+  <div class="nowbar">
+    <img id="cover" alt="">
+    <div id="np"><b>Nothing playing</b><span>Tap a song to start</span></div>
+    <div class="ctl">
+      <button id="prev" class="sk" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+      <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15L19 12z"/></svg></button>
+      <button id="next" class="sk" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+    </div>
+  </div>
+  <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+</div>
+
+<section id="full" hidden aria-label="Now playing">
+  <div class="ftop"><button id="fclose">&larr; Back to the list</button><span>Now playing</span></div>
+  <img id="fcover" alt="">
+  <h2 id="ftitle">Nothing playing</h2>
+  <p id="fartist"></p>
+  <input id="fseek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek">
+  <div class="times"><span id="fcur">0:00</span><span id="fdur">0:00</span></div>
+  <div class="fctl">
+    <button id="fprev" class="sk" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+    <button id="fplay" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15L19 12z"/></svg></button>
+    <button id="fnext" class="sk" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+  </div>
+  <div class="frow"><button id="frepeat">Repeat: off</button><button id="fshuffle">Shuffle next</button><button id="fqueue">Queue</button><button id="fsound">Sound</button><button id="ffx">Effects</button><button id="fadd">Add to playlist</button></div>
+</section>
+
+<dialog id="sheet"><div id="stitle"></div><div id="sbody"></div></dialog>
+<div id="toast" role="status"></div>
+<input id="pick" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus" multiple hidden>
+<audio id="audio" preload="none"></audio>
+<audio id="audioFx" preload="none"></audio>
+
+<script src="tags.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
