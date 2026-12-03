@@ -1,8 +1,8 @@
 /**
- * Dynamic client-side store and desktop bridge helper for TuneBox Desktop (www/).
- * Manages reactive state subscriptions, localStorage persistence, dynamic tag/theme
- * state, remote catalog loading, and optional preload IPC integration without
- * modifying existing repository files.
+ * Dynamic client-side store for TuneBox Desktop (www/).
+ * Manages reactive state subscriptions, localStorage persistence,
+ * dynamic tag/theme state, and optional remote catalog fetching
+ * without mutating existing repository files.
  */
 (function (global) {
   "use strict";
@@ -17,11 +17,6 @@
     activeTag: "all",
     searchQuery: "",
     theme: "system",
-    windowState: {
-      isMaximized: false,
-      isAlwaysOnTop: false,
-      lastBounds: null
-    },
     playback: {
       currentTrackId: null,
       isPlaying: false,
@@ -61,7 +56,6 @@
         tags: state.tags,
         activeTag: state.activeTag,
         theme: state.theme,
-        windowState: state.windowState,
         playback: state.playback,
         lastSyncedAt: state.lastSyncedAt
       };
@@ -82,10 +76,6 @@
     if (typeof saved.activeTag === "string") base.activeTag = saved.activeTag;
     if (typeof saved.theme === "string") base.theme = saved.theme;
     if (typeof saved.lastSyncedAt === "string") base.lastSyncedAt = saved.lastSyncedAt;
-
-    if (saved.windowState && typeof saved.windowState === "object") {
-      base.windowState = Object.assign({}, base.windowState, saved.windowState);
-    }
 
     if (saved.playback && typeof saved.playback === "object") {
       base.playback = Object.assign({}, base.playback, saved.playback);
@@ -132,9 +122,6 @@
       if (!patch || typeof patch !== "object") return this.getState();
 
       this._state = Object.assign({}, prev, patch, {
-        windowState: patch.windowState
-          ? Object.assign({}, prev.windowState, patch.windowState)
-          : prev.windowState,
         playback: patch.playback
           ? Object.assign({}, prev.playback, patch.playback)
           : prev.playback
@@ -216,13 +203,6 @@
       }));
     }
 
-    setWindowState(partialWindowState) {
-      if (!partialWindowState || typeof partialWindowState !== "object") return this.getState();
-      return this.setState((curr) => ({
-        windowState: Object.assign({}, curr.windowState, partialWindowState)
-      }));
-    }
-
     applyTheme(themeName) {
       const theme = typeof themeName === "string" && themeName.trim() ? themeName.trim() : "system";
       try {
@@ -256,26 +236,6 @@
         const album = String(track.album || "").toLowerCase();
         return title.includes(q) || artist.includes(q) || album.includes(q);
       });
-    }
-
-    async syncWithBridge(bridgeName) {
-      const name = typeof bridgeName === "string" && bridgeName.trim() ? bridgeName.trim() : "tunebox";
-      const bridge = global[name];
-      if (!bridge || typeof bridge !== "object") return this.getState();
-
-      try {
-        if (typeof bridge.getState === "function") {
-          const remote = await bridge.getState();
-          if (remote && typeof remote === "object") {
-            return this.setState(remote);
-          }
-        }
-      } catch (err) {
-        return this.setState({
-          error: err && err.message ? err.message : "Desktop bridge sync failed"
-        });
-      }
-      return this.getState();
     }
 
     async fetchCatalog(url, parser) {
